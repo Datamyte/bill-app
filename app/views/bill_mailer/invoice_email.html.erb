@@ -1,0 +1,45 @@
+<h1>Invoice #<%= @bill.id %></h1>
+
+<p>Dear Customer,</p>
+
+<p>Thank you for your purchase. Here is your invoice:</p>
+
+<h3>Invoice Details</h3>
+<p><strong>Bill ID:</strong> <%= @bill.id %></p>
+<p><strong>Customer Email:</strong> <%= @bill.customer_email %></p>
+<p><strong>Date:</strong> <%= @bill.created_at.strftime("%d/%m/%Y %H:%M") rescue "N/A" %></p>
+
+<h3>Items Purchased</h3>
+<table style="border-collapse: collapse; width: 100%; margin: 15px 0;">
+  <thead>
+    <tr style="border: 1px solid #ddd; background-color: #f2f2f2;">
+      <th style="border: 1px solid #ddd; padding: 8px;">Product</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Quantity</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Unit Price</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Tax %</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @bill_items.each do |item| %>
+      <tr style="border: 1px solid #ddd;">
+        <td style="border: 1px solid #ddd; padding: 8px;"><%= item.product.name %></td>
+        <td style="border: 1px solid #ddd; padding: 8px;"><%= item.quantity %></td>
+        <td style="border: 1px solid #ddd; padding: 8px;"><%= number_to_currency(item.unit_price) %></td>
+        <td style="border: 1px solid #ddd; padding: 8px;"><%= item.tax_percentage %>%</td>
+        <td style="border: 1px solid #ddd; padding: 8px;"><%= number_to_currency(item.item_total) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h3>Bill Summary</h3>
+<p><strong>Subtotal:</strong> <%= number_to_currency(@bill.subtotal) %></p>
+<p><strong>Total Tax:</strong> <%= number_to_currency(@bill.total_tax) %></p>
+<p><strong>Total Amount:</strong> <%= number_to_currency(@bill.total_amount) %></p>
+<p><strong>Paid Amount:</strong> <%= number_to_currency(@bill.paid_amount) %></p>
+<p><strong>Balance/Change:</strong> <%= number_to_currency(@bill.balance) %></p>
+
+<p>Thank you for your business!</p>
+
+<p>Best Regards,<br>Billing System</p>

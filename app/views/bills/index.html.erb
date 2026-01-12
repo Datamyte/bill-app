@@ -1,0 +1,43 @@
+<div class="container">
+  <h1>Billing History</h1>
+
+  <div class="actions mb-3">
+    <a href="/bills/new" class="btn btn-primary">Create New Bill</a>
+    <%
+=begin%>
+ <a href="/products" class="btn btn-info">Manage Products</a> 
+<%
+=end%>
+  </div>
+
+  <% if defined?(@bills) && @bills.present? %>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Bill ID</th>
+          <th>Customer Email</th>
+          <th>Total Amount</th>
+          <th>Paid Amount</th>
+          <th>Balance</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @bills.each do |bill| %>
+          <tr>
+            <td>#<%= bill.id %></td>
+            <td><%= bill.customer_email %></td>
+            <td><%= number_to_currency(bill.total_amount || 0) %></td>
+            <td><%= number_to_currency(bill.paid_amount || 0) %></td>
+            <td><%= number_to_currency(bill.balance || 0) %></td>
+            <td><%= (bill.respond_to?(:created_at) && bill.created_at) ? bill.created_at.strftime("%d/%m/%Y %H:%M") : "" %></td>
+            <td><a href="/bills/<%= bill.id %>" class="btn btn-sm btn-primary">View</a></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No bills found</p>
+  <% end %>
+</div>

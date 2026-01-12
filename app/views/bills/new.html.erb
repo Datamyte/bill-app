@@ -1,0 +1,123 @@
+<div class="container">
+  <h1>New Bill</h1>
+
+  <%= form_with model: @bill, local: true do |f| %>
+    <% if @bill.errors.any? %>
+      <div class="alert alert-danger">
+        <ul>
+          <% @bill.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <%= f.label :customer_email, "Customer Email" %>
+      <%= f.email_field :customer_email, class: "form-control", required: true %>
+    </div>
+
+    <h3>Products</h3>
+    <div id="bill-items">
+      <div class="bill-item-row mb-2" data-index="0">
+        <div class="form-row">
+          <div class="form-group col-md-7">
+            <label>Product</label>
+            <select name="bill[bill_items][0][product_id]" class="form-control">
+              <option value="">Select a product</option>
+              <% @products.each do |p| %>
+                <option value="<%= p.id %>"><%= p.product_id %> — <%= p.name %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="form-group col-md-3">
+            <label>Quantity</label>
+            <input type="number" name="bill[bill_items][0][quantity]" min="1" value="1" class="form-control">
+          </div>
+          <div class="form-group col-md-2 d-flex align-items-end">
+            <button class="btn btn-danger remove-row" type="button">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button id="add-product" class="btn btn-success mb-3" type="button">+ Add Product</button>
+
+    <hr>
+
+    <h3>Denominations (available in shop)</h3>
+    <div class="mb-3">
+      <% if @denominations && @denominations.any? %>
+        <% @denominations.each do |denom| %>
+          <div class="form-inline d-inline-block mr-3 mb-2">
+            <label class="mr-2"><strong><%= number_to_currency(denom.value) %></strong></label>
+            <input type="number" name="denominations[<%= denom.id %>]" min="0" value="<%= denom.count %>" class="form-control" style="width:90px;">
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-warning">No denominations available. Please seed the database.</p>
+      <% end %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :paid_amount, "Paid Amount" %>
+      <%= f.number_field :paid_amount, step: 0.01, class: "form-control", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.submit "Generate Bill", class: "btn btn-primary" %>
+      <%= link_to "Cancel", "/bills", class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>
+
+<!-- Hidden product select template to clone -->
+<div id="product-select-template" style="display:none;">
+  <select class="product-select form-control">
+    <option value="">Select a product</option>
+    <% @products.each do |p| %>
+      <option value="<%= p.id %>"><%= p.product_id %> — <%= p.name %></option>
+    <% end %>
+  </select>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const itemsContainer = document.getElementById('bill-items');
+  let index = itemsContainer.querySelectorAll('.bill-item-row').length;
+
+  document.getElementById('add-product').addEventListener('click', function() {
+    const row = document.createElement('div');
+    row.className = 'bill-item-row mb-2';
+    row.setAttribute('data-index', index);
+
+    // build inner HTML using a cloned select from template
+    const selectTemplate = document.querySelector('#product-select-template .product-select').cloneNode(true);
+    selectTemplate.setAttribute('name', `bill[bill_items][${index}][product_id]`);
+
+    row.innerHTML = `
+      <div class="form-row">
+        <div class="form-group col-md-7"></div>
+        <div class="form-group col-md-3">
+          
+          <input type="number" name="bill[bill_items][${index}][quantity]" min="1" value="1" class="form-control">
+        </div>
+        <div class="form-group col-md-2 d-flex align-items-end">
+          <button class="btn btn-danger remove-row" type="button">Remove</button>
+        </div>
+      </div>
+    `;
+    row.querySelector('.form-group.col-md-7').appendChild((selectTemplate));
+    itemsContainer.appendChild(row);
+
+    index++;
+  });
+
+  // Delegate remove
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.classList.contains('remove-row')) {
+      e.target.closest('.bill-item-row').remove();
+    }
+  });
+});
+</script>

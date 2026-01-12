@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Billing System</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f8f9fa;
+        padding: 20px 0;
+      }
+      
+      .container {
+        background-color: white;
+        padding: 30px;
+        margin: 20px auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        max-width: 1000px;
+      }
+      
+      nav {
+        background-color: #343a40;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+      }
+      
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin-right: 15px;
+      }
+      
+      nav a:hover {
+        color: #17a2b8;
+      }
+      
+      h1 {
+        color: #333;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 10px;
+      }
+      
+      h3 {
+        color: #555;
+        margin-top: 20px;
+        margin-bottom: 15px;
+      }
+      
+      .form-group {
+        margin-bottom: 15px;
+      }
+      
+      .btn {
+        margin-right: 5px;
+      }
+      
+      .table {
+        margin-top: 20px;
+      }
+      
+      .bill-header, .bill-totals {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 20px 0;
+      }
+      
+      .form-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      
+      .form-row .form-group {
+        flex: 1;
+        margin: 0;
+      }
+      
+      .denomination-field {
+        background-color: #f8f9fa;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 4px;
+      }
+      
+      .remove-item {
+        background-color: #dc3545;
+        color: white;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      
+      .remove-item:hover {
+        background-color: #c82333;
+      }
+      
+      .actions {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #ddd;
+      }
+
+      .alert {
+        margin: 20px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <%
+=begin%>
+ <nav>
+      <%= link_to "Billing System", "/bills" %>
+      |
+      <%= link_to "New Bill", "/bills/new" %>
+      |
+      <%= link_to "Bills", "/bills" %>
+      |
+      <%= link_to "Products", "/products" %>
+    </nav> 
+<%
+=end%>
+    
+    <% if notice %>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <%= notice %>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    <% end %>
+
+    <% if alert %>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <%= alert %>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    <% end %>
+    
+    <div class="container">
+      <h1>Bill Summary</h1>
+
+      <div class="bill-header">
+        <p><strong>Bill ID:</strong> #<%= @bill.id %></p>
+        <p><strong>Customer Email:</strong> <%= @bill.customer_email %></p>
+        <p><strong>Date:</strong> <%= @bill.created_at.strftime("%d/%m/%Y %H:%M") rescue "N/A" %></p>
+      </div>
+
+      <h3>Items Purchased</h3>
+      <% if @bill.bill_items.any? %>
+        <table class="table table-striped table-bordered">
+          <thead class="table-dark">
+            <tr>
+              <th>Product ID</th>
+              <th>Product Name</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>Purchase Price (Subtotal)</th>
+              <th>Tax %</th>
+              <th>Tax Amount</th>
+              <th>Total Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @bill.bill_items.each do |item| %>
+              <tr>
+                <td><%= item.product.product_id %></td>
+                <td><%= item.product.name %></td>
+                <td><%= number_to_currency(item.unit_price) %></td>
+                <td><%= item.quantity %></td>
+                <td><%= number_to_currency(item.item_subtotal) %></td>
+                <td><%= item.tax_percentage %>%</td>
+                <td><%= number_to_currency(item.item_tax) %></td>
+                <td><strong><%= number_to_currency(item.item_total) %></strong></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="text-muted">No items in this bill</p>
+      <% end %>
+
+      <div class="bill-totals">
+        <div class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
+            <p><strong>Subtotal:</strong> <span style="float: right;"><%= number_to_currency(@bill.subtotal) %></span></p>
+            <p><strong>Total Tax:</strong> <span style="float: right;"><%= number_to_currency(@bill.total_tax) %></span></p>
+            <hr>
+            <p style="font-size: 18px;"><strong>Total Amount:</strong> <span style="float: right;"><%= number_to_currency(@bill.total_amount) %></span></p>
+            <p><strong>Paid Amount:</strong> <span style="float: right;"><%= number_to_currency(@bill.paid_amount) %></span></p>
+            <p><strong>Balance (Change):</strong> <span style="float: right;"><%= number_to_currency(@bill.balance) %></span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="balance-denominations mt-4">
+        <h3>Change Breakdown</h3>
+        <% if @bill.balance > 0 %>
+          <% if @bill.bill_denominations.any? %>
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Denomination</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @bill.bill_denominations.each do |bd| %>
+                  <tr>
+                    <td><%= number_to_currency(bd.denomination_value) %></td>
+                    <td><%= bd.count %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          <% else %>
+            <p class="text-warning">Unable to return exact change with current shop denominations.</p>
+          <% end %>
+        <% elsif @bill.balance == 0 %>
+          <p class="text-success"><strong>Exact payment - No change to return</strong></p>
+        <% else %>
+          <p class="text-danger"><strong>Insufficient payment!</strong> Amount due: <%= number_to_currency(@bill.balance.abs) %></p>
+        <% end %>
+      </div>
+
+      <div class="actions">
+        <%= link_to "Back to Bills", "/bills", class: "btn btn-secondary" %>
+        <%= link_to "New Bill", "/bills/new", class: "btn btn-primary" %>
+      </div>
+    </div>
+
+    <%= yield %>
+  </body>
+</html>

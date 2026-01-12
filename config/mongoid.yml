@@ -1,0 +1,22 @@
+development:
+  clients:
+    default:
+      database: myapp_development
+      hosts:
+        - mongodb:27017
+
+test:
+  clients:
+    default:
+      database: myapp_test
+      hosts:
+        - mongodb:27017
+      options:
+        max_pool_size: 1
+
+production:
+  clients:
+    default:
+      database: myapp_production
+      hosts:
+        - <%= ENV['MONGODB_URL'] %>
